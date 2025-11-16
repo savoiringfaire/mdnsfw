@@ -49,8 +49,10 @@ parse_opt (int key, char *arg, struct argp_state *state)
 		{
 		case 0:
 			arguments->local_ip = arg;
+			break;
 		case 1:
 			arguments->peer_ip = arg;
+			break;
 		}
 
 		break;
@@ -76,5 +78,5 @@ void parse_arguments(int argc, char *argv[],  arguments *arguments)
 	arguments->peer_port = 8723;
 	arguments->local_port = 8723;
 
-	argp_parse (&argp, argc, argv, 0, 0, &arguments);
+	argp_parse (&argp, argc, argv, 0, 0, arguments);
 }

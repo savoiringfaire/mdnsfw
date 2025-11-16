@@ -43,11 +43,27 @@ m4/ltsugar.m4
 m4/ltversion.m4
 m4/lt~obsolete.m4
 
-# Generated Makefile 
-# (meta build system like autotools, 
+# Generated Makefile
+# (meta build system like autotools,
 # can automatically generate from config.status script
 # (which is called by configure script))
 Makefile
 *.o
 src/mdnsfw
 *.Po
+
+# Distribution tarballs
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+
+# Test artifacts
+tests/test_arguments
+tests/test_socket_helpers
+tests/test_integration
+tests/*.log
+tests/*.trs
+tests/test-suite.log
+.deps/
+.dirstamp
+*~
