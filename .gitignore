@@ -51,3 +51,14 @@ Makefile
 *.o
 src/mdnsfw
 *.Po
+
+# Test artifacts
+tests/test_arguments
+tests/test_socket_helpers
+tests/test_integration
+tests/*.log
+tests/*.trs
+tests/test-suite.log
+.deps/
+.dirstamp
+*~
