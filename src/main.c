@@ -121,10 +121,10 @@ int main(int argc, char *argv[])
 		die("gethostbyname");
 	}
 
-	si_forwardserver.sin_family = AF_INET; 
-	si_forwardserver.sin_port = htons(arguments.peer_port); 
-	bcopy((char *)server->h_addr, 
-	  (char *)&si_forwardserver.sin_addr.s_addr, server->h_length);
+	si_forwardserver.sin_family = AF_INET;
+	si_forwardserver.sin_port = htons(arguments.peer_port);
+	memcpy((char *)&si_forwardserver.sin_addr.s_addr,
+	  (char *)server->h_addr, server->h_length);
 	
 	//bind socket to port
 	if( bind(s , (struct sockaddr*)&si_mdns_me, sizeof(si_mdns_me) ) == -1)
@@ -144,14 +144,18 @@ int main(int argc, char *argv[])
 		FD_SET(s, &rfds);
 		FD_SET(peers, &rfds);
 
-		printf("Waiting for data...\n");
-		fflush(stdout);
+		if(!arguments.silent)
+		{
+			printf("Waiting for data...\n");
+			fflush(stdout);
+		}
 
-		select(((s) >= (peers)) ? (s) : (peers) + 1, &rfds, NULL, NULL, 0);
+		select((s > peers ? s : peers) + 1, &rfds, NULL, NULL, 0);
 
 		if(FD_ISSET(s, &rfds))
 		{
-			printf("Got new mdns packet:");
+			if(!arguments.silent)
+				printf("Got new mdns packet:");
 
 			//try to receive some data, this is a blocking call
 			if ((recv_len = recvfrom(s, buf, BUFLEN, 0, (struct sockaddr *) &si_mdns_other, &slen)) == -1)
@@ -159,14 +163,21 @@ int main(int argc, char *argv[])
 				die("recvfrom()");
 			}
 
-			for(int i = 0; i < recv_len; i++)
+			if(arguments.verbose)
 			{
-				printf("%02X", buf[i]);
+				for(int i = 0; i < recv_len; i++)
+				{
+					printf("%02X", buf[i]);
+				}
 			}
 
-			printf("\n");
+			if(!arguments.silent)
+				printf("\n");
 
-			sendto(clients, buf, recv_len, MSG_CONFIRM, (struct sockaddr *) &si_forwardserver, sizeof(si_forwardserver));
+			if(sendto(clients, buf, recv_len, MSG_CONFIRM, (struct sockaddr *) &si_forwardserver, sizeof(si_forwardserver)) < 0)
+			{
+				perror("Sending to peer error");
+			}
 		}
 		else
 		{
@@ -175,14 +186,16 @@ int main(int argc, char *argv[])
 				die("recvfrom()");
 			}
 
-			printf("Got new forwarded packet\n");
+			if(!arguments.silent)
+				printf("Got new forwarded packet\n");
 
 			if(sendto(outs, buf, recv_len, 0, (struct sockaddr*)&si_mdns_group, sizeof(si_mdns_group)) < 0)
 			{
 				perror("Sending datagram message error");
 			}
 
-			printf("Relayed forwarded packet\n");
+			if(!arguments.silent)
+				printf("Relayed forwarded packet\n");
 		}
 	}
 
